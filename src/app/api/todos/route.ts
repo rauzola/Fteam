@@ -1,16 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { supabase, CreateTodoData } from '@/lib/supabase'
+import { TodoController } from '@/controllers/todoController'
+import type { NextRequest } from 'next/server'
 
 // OPTIONS /todos - Suporte a CORS preflight
 export async function OPTIONS() {
-  return new NextResponse(null, {
-    status: 200,
-    headers: {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-    },
-  })
+  return TodoController.options()
 }
 
 /**
@@ -102,67 +95,11 @@ export async function OPTIONS() {
  */
 
 // GET /todos - Listar todas as tarefas
-export async function GET() {
-  try {
-    const { data, error } = await supabase
-      .from('fteamtodo')
-      .select('*')
-      .order('created_at', { ascending: false })
-
-    if (error) {
-      return NextResponse.json(
-        { error: 'Erro ao buscar tarefas', details: error.message },
-        { status: 500 }
-      )
-    }
-
-    return NextResponse.json(data)
-  } catch (error) {
-    return NextResponse.json(
-      { error: 'Erro interno do servidor' },
-      { status: 500 }
-    )
-  }
+export async function GET(request: NextRequest) {
+  return TodoController.findAll(request)
 }
 
 // POST /todos - Criar uma nova tarefa
 export async function POST(request: NextRequest) {
-  try {
-    const body: CreateTodoData = await request.json()
-
-    // Validação básica
-    if (!body.title || body.title.trim() === '') {
-      return NextResponse.json(
-        { error: 'Título é obrigatório' },
-        { status: 400 }
-      )
-    }
-
-    const todoData = {
-      title: body.title.trim(),
-      description: body.description?.trim() || null,
-      priority: body.priority || 'medium',
-      due_date: body.due_date || null,
-    }
-
-    const { data, error } = await supabase
-      .from('fteamtodo')
-      .insert([todoData])
-      .select()
-      .single()
-
-    if (error) {
-      return NextResponse.json(
-        { error: 'Erro ao criar tarefa', details: error.message },
-        { status: 500 }
-      )
-    }
-
-    return NextResponse.json(data, { status: 201 })
-  } catch (error) {
-    return NextResponse.json(
-      { error: 'Erro interno do servidor' },
-      { status: 500 }
-    )
-  }
+  return TodoController.create(request)
 }

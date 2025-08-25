@@ -1,16 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { supabase, UpdateTodoData } from '@/lib/supabase'
+import { TodoController } from '@/controllers/todoController'
+import type { NextRequest } from 'next/server'
 
 // OPTIONS /todos/:id - Suporte a CORS preflight
 export async function OPTIONS() {
-  return new NextResponse(null, {
-    status: 200,
-    headers: {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-    },
-  })
+  return TodoController.options()
 }
 
 /**
@@ -176,35 +169,7 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  try {
-    const { id } = await params
-
-    const { data, error } = await supabase
-      .from('fteamtodo')
-      .select('*')
-      .eq('id', id)
-      .single()
-
-    if (error) {
-      if (error.code === 'PGRST116') {
-        return NextResponse.json(
-          { error: 'Tarefa não encontrada' },
-          { status: 404 }
-        )
-      }
-      return NextResponse.json(
-        { error: 'Erro ao buscar tarefa', details: error.message },
-        { status: 500 }
-      )
-    }
-
-    return NextResponse.json(data)
-  } catch (error) {
-    return NextResponse.json(
-      { error: 'Erro interno do servidor' },
-      { status: 500 }
-    )
-  }
+  return TodoController.findById(request, { params })
 }
 
 // PUT /todos/:id - Atualizar uma tarefa existente
@@ -212,54 +177,7 @@ export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  try {
-    const { id } = await params
-    const body: UpdateTodoData = await request.json()
-
-    // Verificar se a tarefa existe
-    const { data: existingTodo, error: fetchError } = await supabase
-      .from('fteamtodo')
-      .select('id')
-      .eq('id', id)
-      .single()
-
-    if (fetchError || !existingTodo) {
-      return NextResponse.json(
-        { error: 'Tarefa não encontrada' },
-        { status: 404 }
-      )
-    }
-
-    // Preparar dados para atualização
-    const updateData = {
-      ...(body.title !== undefined && { title: body.title.trim() }),
-      ...(body.description !== undefined && { description: body.description?.trim() || null }),
-      ...(body.completed !== undefined && { completed: body.completed }),
-      ...(body.priority !== undefined && { priority: body.priority }),
-      ...(body.due_date !== undefined && { due_date: body.due_date || null })
-    }
-
-    const { data, error } = await supabase
-      .from('fteamtodo')
-      .update(updateData)
-      .eq('id', id)
-      .select()
-      .single()
-
-    if (error) {
-      return NextResponse.json(
-        { error: 'Erro ao atualizar tarefa', details: error.message },
-        { status: 500 }
-      )
-    }
-
-    return NextResponse.json(data)
-  } catch (error) {
-    return NextResponse.json(
-      { error: 'Erro interno do servidor' },
-      { status: 500 }
-    )
-  }
+  return TodoController.update(request, { params })
 }
 
 // DELETE /todos/:id - Excluir uma tarefa
@@ -267,43 +185,5 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  try {
-    const { id } = await params
-
-    // Verificar se a tarefa existe
-    const { data: existingTodo, error: fetchError } = await supabase
-      .from('fteamtodo')
-      .select('id')
-      .eq('id', id)
-      .single()
-
-    if (fetchError || !existingTodo) {
-      return NextResponse.json(
-        { error: 'Tarefa não encontrada' },
-        { status: 404 }
-      )
-    }
-
-    const { error } = await supabase
-      .from('fteamtodo')
-      .delete()
-      .eq('id', id)
-
-    if (error) {
-      return NextResponse.json(
-        { error: 'Erro ao excluir tarefa', details: error.message },
-        { status: 500 }
-      )
-    }
-
-    return NextResponse.json(
-      { message: 'Tarefa excluída com sucesso' },
-      { status: 200 }
-    )
-  } catch (error) {
-    return NextResponse.json(
-      { error: 'Erro interno do servidor' },
-      { status: 500 }
-    )
-  }
+  return TodoController.delete(request, { params })
 }

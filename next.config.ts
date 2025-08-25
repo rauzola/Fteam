@@ -23,10 +23,6 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  // Configurações para melhorar a compatibilidade
-  experimental: {
-    esmExternals: 'loose',
-  },
 };
 
 export default nextConfig;
