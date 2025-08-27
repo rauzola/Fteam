@@ -169,7 +169,7 @@ Exemplo (criação) — `TodoService.create` chama `TodoValidator.validateCreate
 
 ## Créditos e Propósito
 - Autor: Raul_sigoli
-- Empresa: FTeam (ftem)
+- Empresa: FTeam (fteam)
 - Propósito: Projeto de desafio técnico para candidatura a vaga de emprego na FTeam.
 
 ## Notas de Design
